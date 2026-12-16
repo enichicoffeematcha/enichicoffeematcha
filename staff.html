@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8eeee">
+<title>Enishi · Staff orders</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌸%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Zen+Maru+Gothic:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8eeee;--card:#fffafa;--ink:#4a3f3c;--mute:#9a8a86;--line:#ead9d9;--gold:#b08d57;--rose:#c27c88;--green:#5f8f6b;--amber:#c08a3e;--red:#b0495a;box-sizing:border-box}
+*{box-sizing:inherit}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2{font-family:"Shippori Mincho",serif;font-weight:500;margin:0}
+button,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:12px 18px;letter-spacing:.12em;font-size:12px;text-transform:uppercase;cursor:pointer;border-radius:0}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:11px}
+.btn:disabled{opacity:.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px}
+header{position:sticky;top:0;z-index:5;background:rgba(248,238,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:18px;letter-spacing:.22em;margin-right:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:#c9b8b8;display:inline-block;margin-right:6px}
+.dot.on{background:var(--green)}.dot.bad{background:var(--red)}
+.conn{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;max-width:760px;margin:0 auto}
+.tab{flex:1;min-width:92px;border:1px solid var(--line);background:var(--card);padding:10px 8px;text-align:center;cursor:pointer;font-size:13px;letter-spacing:.06em}
+.tab b{display:block;font-family:"Shippori Mincho",serif;font-size:20px;font-weight:500}
+.tab.on{border-color:var(--ink);background:#fff}
+.tab.alert b{color:var(--red)}
+.sum{font-size:12px;color:var(--mute);margin:14px 0 4px;letter-spacing:.04em}
+.banner{background:#fff3e0;border:1px solid #ecd2a6;color:#7a5a22;padding:12px 14px;margin:14px 0;font-size:13px;line-height:1.6;display:none}
+.banner.show{display:block}
+.order{background:var(--card);border:1px solid var(--line);margin:12px 0;padding:16px;position:relative}
+.order.new{border-color:var(--rose);box-shadow:0 0 0 2px rgba(194,124,136,.18)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.no{font-family:"Shippori Mincho",serif;font-size:22px}
+.who{font-size:15px;margin-top:2px}
+.ago{font-size:12px;color:var(--mute);text-align:right;line-height:1.5}
+.items{list-style:none;margin:12px 0;padding:12px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.items li{display:flex;gap:10px;padding:3px 0;font-size:15px}
+.items .q{min-width:30px;color:var(--gold);font-weight:500}
+.items small{display:block;color:var(--mute);font-size:12.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{font-size:11.5px;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--line);background:#fff;text-transform:uppercase}
+.tag.cash{border-color:var(--amber);color:var(--amber)}
+.tag.tng{border-color:var(--green);color:var(--green)}
+.tot{font-family:"Shippori Mincho",serif;font-size:18px;margin-left:auto}
+.addr{font-size:13px;color:var(--mute);margin-bottom:10px;line-height:1.6}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts .main{flex:1;min-width:150px}
+.empty{text-align:center;color:var(--mute);padding:56px 12px;line-height:1.8}
+.login{max-width:360px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);padding:28px 22px}
+.login h2{letter-spacing:.2em;font-size:20px;margin-bottom:6px}
+.login p{color:var(--mute);font-size:13px;margin:0 0 18px}
+.login label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}
+.login input{width:100%;border:0;border-bottom:1px solid var(--gold);background:transparent;padding:8px 0;font-size:16px;outline:none}
+.login .btn{width:100%;margin-top:22px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;font-size:13px;display:none;z-index:20}
+.toast.show{display:block}
+[hidden]{display:none!important}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(194,124,136,.35)}}
+.order.new{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.order.new{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="setup" hidden>
+  <div class="login">
+    <h2>SETUP NEEDED</h2>
+    <p>Open <b>firebase-config.js</b> and paste your Firebase details, then upload it again.</p>
+  </div>
+</section>
+
+<section id="login" hidden>
+  <form class="login" id="lf">
+    <h2>ENISHI · STAFF</h2>
+    <p id="lp">Sign in to see orders live.</p>
+    <div id="emrow"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+    <label for="pw" id="pwl">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="btn" id="lbtn" type="submit">Sign in</button>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <div class="hd">
+      <h1>ENISHI · ORDERS</h1>
+      <span class="conn"><i class="dot" id="dot"></i><span id="conn">Connecting…</span></span>
+      <button class="btn ghost sm" id="snd" type="button">Sound off</button>
+      <button class="btn ghost sm" id="out" type="button">Sign out</button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </header>
+  <div class="wrap">
+    <div class="banner" id="bn"></div>
+    <div class="sum" id="sum"></div>
+    <div id="list"></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import cfg from "./firebase-config.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,query,orderBy,limit,onSnapshot,doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rm=n=>"RM "+Number(n||0).toFixed(2);
+const TABS=[["new","New"],["preparing","Preparing"],["ready","Ready"],["done","Done"]];
+const NEXT={new:["preparing","Start preparing"],preparing:["ready","Mark ready"],ready:["done","Done · collected"]};
+const BACK={preparing:"new",ready:"preparing",done:"ready"};
+let db,auth,unsub=null,orders=[],tab="new",first=true,soundOn=false,ac=null,wl=null,nagTimer=null;
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3200)}
+function show(id){["setup","login","app"].forEach(x=>$(x).hidden=x!==id)}
+
+/* ---------- sound ---------- */
+function beep(){if(!soundOn||!ac)return;try{if(ac.state==="suspended")ac.resume();[[880,0],[1175,.18],[880,.36]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.start(t);o.stop(t+.17)});navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+async function keepAwake(){try{if(navigator.wakeLock&&soundOn&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake()});
+$("snd").onclick=()=>{soundOn=!soundOn;if(soundOn){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}beep();keepAwake()}else if(wl){wl.release();wl=null}
+  $("snd").textContent=soundOn?"Sound on":"Sound off";$("snd").classList.toggle("ghost",!soundOn);banner()};
+function banner(){const n=orders.filter(o=>o.status==="new").length,b=$("bn");
+  if(!soundOn){b.innerHTML="Sound is off. Tap <b>Sound off</b> at the top to hear a beep for every new order. Keep this screen open.";b.classList.add("show")}else b.classList.remove("show");
+  document.title=(n?`(${n}) `:"")+"Enishi · Staff orders"}
+function nag(){clearInterval(nagTimer);nagTimer=setInterval(()=>{if(orders.some(o=>o.status==="new"))beep()},25000)}
+
+/* ---------- render ---------- */
+function when(o){const d=o.createdAt&&o.createdAt.toDate?o.createdAt.toDate():null;if(!d)return"just now";
+  const m=Math.max(0,Math.round((Date.now()-d)/60000)),t=d.toLocaleTimeString("en-MY",{hour:"numeric",minute:"2-digit"});
+  return t+"<br>"+(m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h "+(m%60)+" min ago")}
+function card(o){
+  const items=(o.items||[]).map(i=>`<li><span class="q">${esc(i.q)}×</span><span>${esc(i.n)}${i.o?`<small>${esc(i.o)}</small>`:""}</span></li>`).join("");
+  const pay=o.pay==="cash"?`<span class="tag cash">Cash · collect ${rm(o.total)}</span>`:`<span class="tag tng">Touch ’n Go · check screenshot</span>`;
+  const addr=o.mode==="del"?`<div class="addr"><b>Delivery:</b> House ${esc(o.house)}, Lorong ${esc(o.lor)}</div>`:"";
+  const nx=NEXT[o.status],bk=BACK[o.status];
+  return `<article class="order ${o.status==="new"?"new":""}" data-id="${esc(o.id)}">
+  <div class="top"><div><div class="no">#${esc(o.no)}</div><div class="who">${esc(o.who||"No name")}</div></div><div class="ago">${when(o)}</div></div>
+  <ul class="items">${items}</ul>
+  <div class="meta"><span class="tag">${o.mode==="del"?"Delivery":"Pick up"}</span>${pay}<span class="tot">${rm(o.total)}</span></div>${addr}
+  <div class="acts">${nx?`<button class="btn main" data-s="${nx[0]}">${nx[1]}</button>`:""}${bk?`<button class="btn ghost sm" data-s="${bk}">Undo</button>`:""}</div></article>`}
+function render(){
+  const cnt=s=>orders.filter(o=>o.status===s).length;
+  $("tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab ${tab===k?"on":""} ${k==="new"&&cnt("new")?"alert":""}" data-t="${k}" role="tab" aria-selected="${tab===k}">${l}<b>${cnt(k)}</b></button>`).join("");
+  const list=orders.filter(o=>o.status===tab);
+  $("list").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${tab==="new"?"No new orders.<br>They will appear here by themselves.":"Nothing here."}</div>`;
+  const today=orders.filter(o=>{const d=o.createdAt&&o.createdAt.toDate&&o.createdAt.toDate();return d&&d.toDateString()===new Date().toDateString()});
+  $("sum").textContent=`Today: ${today.length} order${today.length===1?"":"s"} · ${rm(today.reduce((a,o)=>a+Number(o.total||0),0))}`;
+  banner()}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;render()}};
+$("list").onclick=async e=>{const b=e.target.closest("[data-s]");if(!b)return;const id=b.closest("[data-id]").dataset.id;b.disabled=true;
+  try{await updateDoc(doc(db,"orders",id),{status:b.dataset.s})}catch(err){console.error(err);toast("Could not update. Check your connection or login.");b.disabled=false}};
+setInterval(()=>{if(!$("app").hidden)render()},30000);
+
+/* ---------- live data ---------- */
+function setConn(ok,msg){$("dot").className="dot "+(ok?"on":"bad");$("conn").textContent=ok?"Live":msg||"Offline"}
+function listen(){stop();first=true;setConn(false,"Connecting…");
+  unsub=onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(150)),snap=>{
+    let fresh=0;snap.docChanges().forEach(c=>{if(c.type==="added"&&!first&&!c.doc.metadata.hasPendingWrites)fresh++});
+    first=false;orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(fresh){beep();toast(fresh+" new order"+(fresh>1?"s":""))}
+    setConn(true);render()},
+  err=>{console.error(err);setConn(false,err.code==="permission-denied"?"Not allowed — check the rules and your staff email":"Connection problem")});nag()}
+function stop(){if(unsub){unsub();unsub=null}orders=[];clearInterval(nagTimer)}
+
+/* ---------- boot ---------- */
+const SE=cfg&&cfg.staffEmail&&!/PASTE|YOUR_/i.test(cfg.staffEmail)?String(cfg.staffEmail).trim().toLowerCase():"";
+if(SE){$("em").value=SE;$("emrow").hidden=true;$("lp").textContent="Enter the staff password to see orders live.";$("pwl").textContent="Staff password"}
+const bad=!cfg||!cfg.apiKey||!cfg.projectId||/PASTE/i.test(JSON.stringify(cfg));
+if(bad){show("setup")}else{
+  const app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);
+  onAuthStateChanged(auth,u=>{if(u){show("app");render();listen()}else{stop();show("login")}});
+  $("lf").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";$("lbtn").disabled=true;
+    try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}
+    catch(err){$("lerr").textContent=/invalid|wrong|user-not-found|credential/.test(err.code||"")?(SE?"Wrong password.":"Wrong email or password."):"Could not sign in. Please try again."}
+    $("lbtn").disabled=false};
+  $("out").onclick=()=>signOut(auth)}
+</script>
+</body>
+</html>
