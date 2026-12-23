@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8eeee">
+<title>Enishi · Staff orders</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌸%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Zen+Maru+Gothic:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#4a3f3c;--c:#fffafa;--l:#ead9d9}
+*{box-sizing:border-box}
+body{margin:0;background:#f8eeee;color:var(--a);font:15px/1.6 "Zen Maru Gothic",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font:500 24px "Shippori Mincho",serif;text-align:center;letter-spacing:.15em}
+.card{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:16px;margin:12px 0}
+input,button{font:inherit;color:inherit;border-radius:99px;padding:9px 16px;border:1px solid var(--a)}
+input{width:100%;margin:5px 0;background:#fff}
+button{background:#fff;cursor:pointer;margin:4px 4px 0 0}
+button.on{background:var(--a);color:#fff}
+.r{display:flex;justify-content:space-between;gap:10px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>✿ Enishi Staff ✿</h1>
+<form id="login" class="card" hidden>
+<input id="em" type="email" placeholder="Staff email" autocomplete="username" required>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+<button class="on">Log in</button><p id="err"></p>
+</form>
+<div id="app" hidden>
+<button id="out">Log out</button>
+<div><button id="t0">Orders</button><button id="t1">History</button><button id="t2">Stock</button></div>
+<p id="msg"></p>
+<div id="list"></div><div id="past"></div><div id="stk"></div>
+</div></main>
+<script type="module">
+import cfg from "./firebase-config.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,query,orderBy,limit,onSnapshot,doc,updateDoc,deleteDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rm=v=>"RM "+(+v||0).toFixed(2);
+const MENU=[["Matcha",[["latte","Iced Matcha Latte"],["straw","Iced Strawberry Matcha Latte"],["cloud","Iced Cloud Matcha Latte"]]],["Coffee",[["dalgona","Dalgona Coffee"],["icedlatte","Iced Latte"],["spanish","Iced Spanish Latte"],["coffeestraw","Iced Coffee Strawberry Latte"]]],["Strawberry",[["berrymilk","Strawberry Milk"]]],["Milk",[["oat","Oatside milk"]]]];
+let orders=[],outs={},seen=null,sure="",subs=[],AC;
+function ding(){try{[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.5)})}catch(_){}}
+document.addEventListener("pointerdown",()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}});
+function card(o){
+  const s=o.status,done=s==="done";
+  const when=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString("en-MY"):"just now";
+  const b=(label,st,way)=>`<button data-id="${esc(o.id)}" data-s="${st}" data-w="${way}" class="${s===st&&(o.way||0)==way?"on":""}">${label}</button>`;
+  return `<div class="card"><div class="r"><b>#${esc(o.no)} · ${esc(o.who||"No name")}</b><span>${esc(when)}</span></div>
+  <div>${o.mode==="del"?`Delivery: House ${esc(o.house)}, Lorong ${esc(o.lor)}`:"Pick up"}</div><hr>
+  ${(o.items||[]).map(l=>`<div class="r"><span>${esc(l.q)}× ${esc(l.n)}${l.o?` <small>(${esc(l.o)})</small>`:""}</span><span>${rm(l.u*l.q)}</span></div>`).join("")}
+  <div class="r"><b>Total (${o.pay==="cash"?"Cash":"Touch 'n Go"})</b><b>${rm(o.total)}</b></div>
+  ${done?"<p>✓ Done</p>":b("Preparing","preparing",0)+b("Ready","ready",0)+(o.mode==="del"?b("On the way","ready",1):"")+`<button data-id="${esc(o.id)}" data-s="done" data-w="0">Done ✓</button><button data-id="${esc(o.id)}" data-del="1">${sure===o.id?"Tap again to remove":"Remove"}</button>`}</div>`}
+function render(){
+  $("list").innerHTML=orders.filter(o=>o.status!=="done").map(card).join("")||'<div class="card">No orders yet ✿</div>';
+  $("past").innerHTML=orders.filter(o=>o.status==="done").map(card).join("")||'<div class="card">No history yet ✿</div>'}
+function stock(){
+  const n=MENU.flatMap(s=>s[1]).filter(([id])=>outs[id]===true).length;
+  $("stk").innerHTML=`<div class="card">Tap an item to mark it <b>sold out</b> on the website. Tap again to put it back.<div class="r"><span>${n?n+" sold out":"Everything is in stock"}</span><button data-all="1">All in stock</button></div></div>`+
+  MENU.map(([sec,items])=>`<div class="card"><b>${sec}</b>${items.map(([id,nm])=>`<div class="r"><span>${nm}</span><button data-out="${id}" class="${outs[id]===true?"on":""}">${outs[id]===true?(id==="oat"?"Unavailable":"Sold out"):(id==="oat"?"Available":"In stock")}</button></div>`).join("")}</div>`).join("")}
+function tab(n){["list","past","stk"].forEach((id,i)=>{$(id).hidden=i!==n;$("t"+i).className=i===n?"on":""})}
+[0,1,2].forEach(i=>$("t"+i).onclick=()=>tab(i));tab(0);
+const fail=e=>{$("msg").textContent="Error: "+e.code+". Check your Firestore rules."};
+onAuthStateChanged(auth,u=>{
+  const ok=!!u&&!u.isAnonymous;$("login").hidden=ok;$("app").hidden=!ok;
+  subs.forEach(f=>f());subs=[];seen=null;orders=[];$("msg").textContent="";
+  if(!ok)return;render();stock();
+  subs=[onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(200)),q=>{
+    orders=q.docs.map(d=>({...d.data(),id:d.id}));
+    if(seen&&orders.some(o=>!seen.has(o.id)))ding();
+    seen=new Set(orders.map(o=>o.id));render()},fail),
+  onSnapshot(doc(db,"stock","out"),d=>{outs=d.data()||{};stock()},fail)]});
+$("list").onclick=e=>{const t=e.target.closest("button");if(!t)return;const ref=doc(db,"orders",t.dataset.id);
+  if(t.dataset.del){if(sure!==t.dataset.id){sure=t.dataset.id;render();return}deleteDoc(ref).catch(fail);return}
+  updateDoc(ref,{status:t.dataset.s,way:+t.dataset.w}).catch(fail)};
+$("stk").onclick=e=>{const t=e.target.closest("button");if(!t)return;const id=t.dataset.out,r=doc(db,"stock","out");
+  (t.dataset.all?setDoc(r,{}):setDoc(r,{[id]:outs[id]!==true},{merge:true})).catch(fail)};
+$("login").onsubmit=e=>{e.preventDefault();signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value).then(()=>$("err").textContent="").catch(x=>$("err").textContent="Login failed: "+x.code)};
+$("out").onclick=()=>signOut(auth);
+if(cfg.staffEmail&&!/PASTE|YOUR_/i.test(cfg.staffEmail))$("em").value=cfg.staffEmail;
+</script></body></html>
